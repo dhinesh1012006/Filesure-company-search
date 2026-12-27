@@ -1,0 +1,18 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {createEngine} from '../src/services/searchEngine.js';
+import {autocomplete,highlight,nextIndex} from '../src/services/autocomplete.js';
+const [head,...lines]=readFileSync(new URL('../public/data/companies.csv',import.meta.url),'utf8').trim().split(/\r?\n/);
+const rows=lines.map(l=>Object.fromEntries(l.split(',').map((v,i)=>[head.split(',')[i],v])));
+const engine=createEngine(rows),find=(q,f)=>autocomplete(rows,engine,q,f);
+test('one letter: registered names starting with it',()=>{const r=find('a');assert.ok(r.length);assert.ok(r.every(x=>x.c.name.startsWith('A')))});
+test('case-insensitive',()=>assert.deepEqual(find('CHAN'),find('chan')));
+test('exact name first',()=>assert.equal(find('chandika textiles private limited')[0].c.name,'Chandika Textiles Private Limited'));
+test('former name is labelled',()=>assert.equal(find('Everline Foods')[0].why,'Matched former name'));
+test('number',()=>assert.equal(find('U63241UP2023PTC100000')[0].c.company_number,'U63241UP2023PTC100000'));
+test('typo',()=>assert.match(find('Chandkia')[0].c.name,/^Chandika/));
+test('filters',()=>assert.ok(find('a',{state:'Delhi',status:'Active'}).every(x=>x.c.state==='Delhi'&&x.c.status==='Active')));
+test('unsafe input',()=>{for(const q of ['','   ','.*+?([','x'.repeat(5000)])assert.equal(find(q).length,0)});
+test('highlight keeps text',()=>{const p=highlight('Chandika Textiles','chan');assert.equal(p.map(x=>x.text).join(''),'Chandika Textiles');assert.equal(p[0].text,'Chan')});
+test('arrow keys wrap',()=>{assert.equal(nextIndex('ArrowDown',8,9),0);assert.equal(nextIndex('ArrowUp',-1,9),8);assert.equal(nextIndex('ArrowDown',-1,0),-1)});
