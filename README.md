@@ -23,3 +23,8 @@ Client-side only; no export, theme toggle or URL routing; search input capped at
 
 ## Demo checklist
 Exact name, typo, former name (Everline Foods), number, filters, comparison, mobile filter drawer.
+
+## AI chats
+The `ai-chats/` folder holds the original, unedited Markdown exports of the AI conversations used on this project:
+- [ChatGPT: company and assignment](ai-chats/chatgpt-filesure-company-and-assignment-2026-12-29.md)
+- [Claude: app build](ai-chats/claude-filesure-app-build-2026-12-29.md)
